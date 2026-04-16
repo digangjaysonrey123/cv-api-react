@@ -4,14 +4,32 @@ header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json");
 
+// Task 3 
+$conn = new mysqli("localhost", "root", "", "cv_database");
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+
+// Task 4
 $data = json_decode(file_get_contents("php://input"), true);
+
 if (empty($data['name'])) {
     echo json_encode([
         "message" => "Name is required"
     ]);
+    exit();
+}
+
+$name = $conn->real_escape_string($data['name']);
+$sql = "INSERT INTO contacts (name) VALUES ('$name')";
+
+if ($conn->query($sql) === TRUE) {
+    echo json_encode([
+        "message" => "Data saved successfully"
+    ]);
 } else {
     echo json_encode([
-        "message" => "Hello " . $data['name']
+        "message" => "Error saving data"
     ]);
 }
 ?>
